@@ -1,0 +1,18 @@
+# sources.txt (Go5.StyleBook) — the files the Style Book READS to list every colour and font of SPGo.
+# One line = one file.   Format:   kind | label | address
+#   css  = the shared stylesheet. Colours and fonts found here are "in the CSS" (the right place).
+#   txt  = a shared setting file (lines like  --name | value ). Also counted as "in the CSS" side.
+#   app  = an app page. Any colour or font typed inside it is FLAGGED ("⚑ Found outside the CSS") so you can decide what to do.
+# Addresses start with / (the same website, spgo5.github.io). Add a new app by adding one "app" line.
+# ⚠ Keep the  |  between the three parts. If a file cannot be read, the page says which one and carries on.
+css | spgo-core.css | /Go5.SHARED/spgo-core.css
+txt | header.txt | /Go5.SHARED/header.txt
+txt | footer.txt | /Go5.SHARED/footer.txt
+txt | textcolors.txt | /Go5.SHARED/textcolors.txt
+app | GYO | /Go5.GYO/index.html
+app | Kosame | /Go5.DSSKosame/index.html
+app | Kami | /Go5.DSSKami/index.html
+app | Style Book | /Go5.StyleBook/index.html
+# Add the other apps here (change the repo name to match yours), for example:
+# app | Structure | /Go5.Structure/index.html
+# app | Go5 launcher | /Go5/index.html

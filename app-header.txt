@@ -1,0 +1,9 @@
+# app-header.txt (Go5.StyleBook) — what the standard HEADER shows in this app.
+# Header = app name, app logo, section name (fonts / sizes / colours are in Go5.SHARED/header.txt).
+# Format:   name | text      One line each. # = note. Keep the  |  . Logo = a DIRECT image link.
+# ⚠ If a line is wrong or missing the page uses the built-in text, nothing breaks.
+# The section name (Colors & Fonts / Colors / Fonts) is set by each screen of the page, so there is no "sub" line here.
+name | SPGo Style Book
+logo | https://i.postimg.cc/kXPFJh6w/Bussoge-twin.png
+# Optional logo size: 1 = standard, 0.5 = half (the header then shrinks by itself so the spacing stays tight).
+logo-scale | 0.5

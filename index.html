@@ -1,0 +1,802 @@
+<!--
+  ════════════════════════════════════════════════════════════
+  SPGo STYLE BOOK (colours & fonts of the whole system) — SPGo PORTAL — DESIGN SYSTEM RULES FOR CLAUDE
+  ════════════════════════════════════════════════════════════
+  Independent app (repo Go5.StyleBook). Part of the SPGo design system, sibling of GYO, Kosame DSS, Kami and Structure.
+  Shared design (colours, fonts, buttons, pop-ups, header, footer):
+    https://spgo5.github.io/Go5.SHARED/spgo-core.css   spgo-core.js   spgo-extras.js
+  PURPOSE: shows every colour (hex + copy button) and every font (with its own name, Vietnamese / Chinese samples and US / VN / CN flags)
+  used by SPGo. Nothing is typed in by hand: the page READS the shared css / txt files live (list = sources.txt in this folder) and
+  flags any colour or font it finds written inside an app page instead of the css ("⚑ Found outside the CSS").
+  RULES:
+  1. BUTTONS follow the shared rules in spgo-core.css (sp-btn; red is ONLY the Exit button; pop-up close = black circle, white X).
+  2. HEADER = <div class="sp-header"> / FOOTER = <div class="sp-footer" data-stat="visits_stylebook"> — texts from app-header.txt / footer.txt.
+  3. NEVER redeclare spgo-core.js globals with let/const/var. Assign only.
+  4. Tier 1 only (same as Kosame's DG comments and Hours).
+  - Google sign-in redirect address = this page's address → add  https://spgo5.github.io/Go5.StyleBook/index.html  to
+    "Authorized redirect URIs" in Google Cloud Console.
+  - Visit counter uses Stats sheet key "visits_stylebook" (add the row to enable).
+  ════════════════════════════════════════════════════════════
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
+  <meta name="theme-color" content="#00004a">
+  <link rel="manifest" href="manifest.json">
+  <title>SPGo Style Book</title>
+  <meta name="apple-mobile-web-app-title" content="Style Book">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Style Book">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300&family=Klee+One&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <meta property="og:title" content="SPGo Style Book">
+  <meta property="og:image" content="https://i.postimg.cc/kXPFJh6w/Bussoge-twin.png">
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/kXPFJh6w/Bussoge-twin.png">
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/kXPFJh6w/Bussoge-twin.png">
+  <link rel="stylesheet" href="https://spgo5.github.io/Go5.SHARED/spgo-core.css">
+<style>
+/* ── Style Book-specific CSS only (everything else is shared) ── */
+#logout-popup button.btn-blue { border-color: rgba(0,191,255,0.4); color: rgba(0,191,255,0.85); }
+#screen-sb-login { background: linear-gradient(180deg, #000073 0%, #00004a 100%); justify-content: center; padding: 40px 24px; text-align: center; }
+.sb-wrap { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: stretch; }
+.sb-home { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 18px; margin: 14px 0 30px; }
+.sb-home .sp-btn { padding: 22px 16px; font-family: 'Cinzel', serif; font-size: 20px; letter-spacing: 0.1em; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.sb-home .sb-ico { font-size: 26px; line-height: 1; }
+
+/* collapsible divider: a line, a double chevron at its end, the note under the line */
+.sb-div { margin: 26px 0 8px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.sb-div:focus-visible { outline: 2px solid rgba(255,255,255,0.6); outline-offset: 4px; border-radius: 6px; }
+.sb-div-line { display: flex; align-items: center; gap: 10px; }
+.sb-div-rule { flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0.12), rgba(255,255,255,0.7)); }
+.sb-chev { width: 26px; height: 26px; flex: none; fill: none; stroke: #ffffff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
+.sb-div.collapsed .sb-chev { transform: rotate(180deg); }
+.sb-div-cap { margin-top: 6px; font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 0.1em; color: #ffffff; }
+.sb-div-cap small { display: block; margin-top: 3px; font-family: 'Crimson Pro', serif; font-size: 13px; letter-spacing: 0; font-style: italic; color: rgba(255,255,255,0.55); }
+.sb-div.flag .sb-div-cap { color: #ffd54a; }
+.sb-body.collapsed { display: none; }
+
+/* colour rows */
+.sb-row { display: grid; grid-template-columns: 64px 1fr 40px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.sb-sw { width: 64px; height: 44px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.4); position: relative; overflow: hidden;
+  background-image: linear-gradient(45deg,#777 25%,transparent 25%,transparent 75%,#777 75%),linear-gradient(45deg,#777 25%,#aaa 25%,#aaa 75%,#777 75%); background-size: 12px 12px; background-position: 0 0, 6px 6px; }
+.sb-sw i { position: absolute; inset: 0; }
+.sb-hex { font-family: monospace; font-size: 17px; color: #ffffff; letter-spacing: 0.03em; }
+.sb-hex em { font-style: normal; font-size: 12px; color: rgba(255,255,255,0.55); margin-left: 8px; }
+.sb-names { margin-top: 3px; font-family: 'Crimson Pro', serif; font-size: 13px; line-height: 1.35; color: rgba(255,255,255,0.6); word-break: break-word; }
+.sb-names b { font-weight: 400; color: rgba(255,255,255,0.88); }
+.sb-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 11px; border: 1px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.75); }
+.sb-tag.new { border-color: #ffd54a; color: #ffd54a; }
+.sb-copy { width: 38px; height: 38px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  border: 1.5px solid rgba(255,255,255,0.6); background: #111111 !important; color: #ffffff !important; -webkit-appearance: none; appearance: none; }
+.sb-copy svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sb-copy.done { border-color: #7CFC9A; color: #7CFC9A !important; }
+.sb-empty { padding: 14px 0; font-family: 'Crimson Pro', serif; font-style: italic; color: rgba(255,255,255,0.55); }
+
+/* font cards */
+.sb-font { padding: 16px 0 18px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.sb-flags { display: flex; gap: 8px; margin-bottom: 8px; }
+.sb-flag { width: 30px; height: 20px; border-radius: 3px; overflow: hidden; border: 1px solid rgba(255,255,255,0.35); display: block; }
+.sb-flag.off { opacity: 0.22; filter: grayscale(1); }
+.sb-flag svg { display: block; width: 100%; height: 100%; }
+.sb-s1 { font-size: 30px; line-height: 1.25; color: #ffffff; }
+.sb-s2 { font-size: 22px; line-height: 1.4; color: #ffffff; margin-top: 4px; }
+.sb-s3 { font-size: 17px; line-height: 1.5; color: #ffffff; margin-top: 4px; }
+.sb-fcap { margin-top: 6px; font-family: 'Crimson Pro', serif; font-size: 13px; line-height: 1.35; color: rgba(255,255,255,0.55); word-break: break-word; }
+.sb-fcap code { font-family: monospace; font-size: 12px; color: rgba(255,255,255,0.8); }
+.sb-note { font-family: 'Crimson Pro', serif; font-size: 14px; font-style: italic; color: #ffd54a; margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<!-- Profile pic corner -->
+<div id="profile-corner" onclick="toggleLogoutPopup()">
+  <img id="profile-corner-img" src="" alt="">
+  <div id="profile-corner-code"></div>
+</div>
+<div id="logout-popup">
+  <button class="btn-blue" onclick="showProfilePicUploader()">👤 Change profile pic</button>
+  <button class="btn-blue" onclick="useDefaultProfilePic()">👤 Use default profile pic</button>
+  <button onclick="doLogout()">⟵ Log out</button>
+</div>
+
+<!-- Profile Pic Uploader Modal -->
+<div id="profile-pic-modal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,40,0.92); flex-direction:column; align-items:center; justify-content:center; padding:24px;">
+  <div style="background:#000073; border:1px solid rgba(0,191,255,0.3); border-radius:16px; padding:24px; width:100%; max-width:380px; display:flex; flex-direction:column; align-items:center; gap:16px;">
+    <div style="font-family:'Cinzel',serif; font-size:14px; color:var(--sky,#00BFFF); letter-spacing:0.12em;">Change Profile Pic</div>
+    <div style="font-family:'Crimson Pro',serif; font-size:12px; font-style:italic; color:rgba(255,100,100,0.8); text-align:center;">Replacing this photo permanently deletes it. There's no profile album like Facebook.</div>
+    <div id="ppu-step1" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:12px;">
+      <label style="width:100%; padding:14px; background:rgba(0,191,255,0.1); border:1px dashed rgba(0,191,255,0.4); border-radius:10px; text-align:center; cursor:pointer; font-family:'Crimson Pro',serif; font-size:14px; color:#00BFFF;">
+        📁 Pick a photo
+        <input type="file" accept="image/*" id="ppu-file-input" style="display:none;" onchange="ppuFileChosen(this)">
+      </label>
+    </div>
+    <div id="ppu-step2" style="display:none; width:100%; flex-direction:column; align-items:center; gap:12px;">
+      <div style="font-family:'Crimson Pro',serif; font-size:12px; color:rgba(255,255,255,0.6); text-align:center;">Drag to reposition · Pinch or scroll to zoom</div>
+      <div style="font-family:'Crimson Pro',serif; font-size:11px; color:rgba(204,255,0,0.6); text-align:center; font-style:italic; margin-top:-6px;">Tap the circle to pick a different photo</div>
+      <div id="ppu-crop-wrap" style="position:relative; width:260px; height:260px; border-radius:50%; overflow:hidden; border:3px solid rgba(204,255,0,0.8); cursor:grab; touch-action:none; flex-shrink:0;" ondblclick="document.getElementById('ppu-file-input').click()">
+        <img id="ppu-img" style="position:absolute; transform-origin:top left;" draggable="false">
+      </div>
+      <div style="display:flex; gap:10px; width:100%;">
+        <button onclick="ppuZoom(-0.1)" style="flex:1; padding:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:8px; font-size:18px; cursor:pointer;">−</button>
+        <button onclick="ppuZoom(0.1)" style="flex:1; padding:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:8px; font-size:18px; cursor:pointer;">+</button>
+      </div>
+      <button id="ppu-fit-btn" onclick="ppuFitObject()" style="width:100%; padding:10px; background:rgba(204,255,0,0.12); border:1px solid rgba(204,255,0,0.5); color:#ccff00; border-radius:8px; font-family:'Cinzel',serif; font-size:12px; letter-spacing:0.1em; cursor:pointer;">⊡ Fit object inside circle</button>
+      <button onclick="ppuUpload()" id="ppu-upload-btn" style="width:100%; padding:14px; background:#00BFFF; color:#000073; font-family:'Cinzel',serif; font-size:13px; font-weight:700; border:none; border-radius:10px; cursor:pointer; letter-spacing:0.1em;">Save & Upload</button>
+      <div id="ppu-status" style="font-family:'Crimson Pro',serif; font-size:13px; color:rgba(255,255,255,0.7); font-style:italic; text-align:center; min-height:20px;"></div>
+    </div>
+    <button onclick="closePpuModal()" style="background:none; border:none; color:rgba(255,255,255,0.4); font-family:'Cinzel',serif; font-size:11px; cursor:pointer; letter-spacing:0.1em;">✕ Cancel</button>
+  </div>
+</div>
+
+
+<!-- LOGIN -->
+<div id="screen-sb-login" class="screen active" data-screen-name="Login">
+  <div class="sp-header" data-header="app-header.txt" data-name="SPGo Style Book" data-logo="https://i.postimg.cc/kXPFJh6w/Bussoge-twin.png" data-sub="Colors &amp; Fonts"></div>
+  <div class="card" onclick="startGoogleLogin()" style="max-width:320px;width:100%;justify-content:center;gap:12px;cursor:pointer;">
+    <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+    <span style="font-family:'Cinzel',serif;font-size:14px;color:white;">Sign in with Google</span>
+  </div>
+  <div id="login-error-sb" style="color:#ff8a80;font-size:13px;margin-top:16px;display:none;max-width:320px;text-align:center;"></div>
+  <div class="sp-footer" data-stat="visits_stylebook"></div>
+</div>
+
+<!-- VERIFYING -->
+<div id="screen-sb-verify" class="screen" style="justify-content:center;gap:20px;" data-screen-name="Verifying">
+  <img src="https://i.postimg.cc/kXPFJh6w/Bussoge-twin.png" class="sp-loading-img" style="width:80px;height:auto;object-fit:contain;">
+  <div class="sp-loading">Loading…</div>
+</div>
+
+<!-- HOME: two buttons -->
+<div id="screen-sb-home" class="screen" data-screen-name="Style Book">
+  <div class="sp-header" data-header="app-header.txt" data-name="SPGo Style Book" data-logo="https://i.postimg.cc/kXPFJh6w/Bussoge-twin.png" data-sub="Colors &amp; Fonts"></div>
+  <div class="sb-home">
+    <button class="sp-btn" type="button" onclick="sbOpenColors()"><span class="sb-ico">🎨</span>Colors</button>
+    <button class="sp-btn" type="button" onclick="sbOpenFonts()"><span class="sb-ico">Aa</span>Fonts</button>
+  </div>
+  <div class="sp-footer" data-stat="visits_stylebook"></div>
+</div>
+
+<!-- COLORS -->
+<div id="screen-sb-colors" class="screen" data-screen-name="Colors">
+  <div class="inner-header" style="max-width:560px; width:100%;">
+    <button class="back-btn" type="button" onclick="sbBack()">‹<span class="back-btn-label">Style Book</span></button>
+  </div>
+  <div class="sp-header" data-header="app-header.txt" data-name="SPGo Style Book" data-logo="https://i.postimg.cc/kXPFJh6w/Bussoge-twin.png" data-sub="Colors"></div>
+  <div class="sb-wrap" id="sb-colors"></div>
+  <div class="sp-footer" data-stat="visits_stylebook"></div>
+</div>
+
+<!-- FONTS -->
+<div id="screen-sb-fonts" class="screen" data-screen-name="Fonts">
+  <div class="inner-header" style="max-width:560px; width:100%;">
+    <button class="back-btn" type="button" onclick="sbBack()">‹<span class="back-btn-label">Style Book</span></button>
+  </div>
+  <div class="sp-header" data-header="app-header.txt" data-name="SPGo Style Book" data-logo="https://i.postimg.cc/kXPFJh6w/Bussoge-twin.png" data-sub="Fonts"></div>
+  <div class="sb-wrap" id="sb-fonts"></div>
+  <div class="sp-footer" data-stat="visits_stylebook"></div>
+</div>
+
+<div id="sb-busy" class="sp-busy"><div class="sp-busy-text" id="sb-busy-text">Loading</div></div>
+
+<script src="https://spgo5.github.io/Go5.SHARED/spgo-core.js"></script>
+<script src="https://spgo5.github.io/Go5.SHARED/spgo-extras.js"></script>
+<script>
+// ================================================================
+// SPGo Style Book — shows every colour and font of the SPGo system, read LIVE from the shared CSS / txt files.
+// What is scanned is listed in sources.txt (same folder). Nothing is typed in by hand here.
+// ================================================================
+function renderScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
+  const el = document.getElementById(screenId);
+  if (el) { el.style.display = 'flex'; el.classList.add('active'); window.scrollTo(0, 0); }
+}
+function goTo(screenId, _fromPopState) {
+  renderScreen(screenId);
+  if (!_fromPopState) {
+    try { history.pushState({ spgoScreen: screenId }, '', location.pathname + location.hash); } catch (e) {}
+  }
+}
+window.addEventListener('popstate', function (e) { goTo((e.state && e.state.spgoScreen) || 'screen-sb-home', true); });
+try { history.replaceState({ spgoScreen: 'screen-sb-home' }, '', location.pathname + location.hash); } catch (e) {}
+
+// ── JSONP helper ──
+function gasJsonp(params, onSuccess, onError, timeoutMs) {
+  const cbName = 'gasCB_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+  const script = document.createElement('script');
+  const timer = setTimeout(() => { cleanup(); if (onError) onError('Timeout'); }, timeoutMs || 15000);
+  function cleanup() { clearTimeout(timer); delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
+  window[cbName] = function (data) { cleanup(); onSuccess(data); };
+  script.onerror = function () { cleanup(); if (onError) onError('Script load failed'); };
+  document.head.appendChild(script);
+  script.src = GAS_URL + '?' + params + '&callback=' + cbName;
+}
+
+// ── Login ──
+function showLoginError(msg) {
+  const el = document.getElementById('login-error-sb');
+  if (el) { el.textContent = msg; el.style.display = 'block'; }
+  goTo('screen-sb-login');
+}
+function showVerifying() { goTo('screen-sb-verify'); }
+
+// The Google OAuth redirect address is THIS page's address.
+// It must be listed under "Authorized redirect URIs" in Google Cloud Console.
+function sbRedirectUri() {
+  let p = window.location.pathname;
+  if (p.charAt(p.length - 1) === '/') p += 'index.html';
+  return window.location.origin + p;
+}
+function startGoogleLogin() {
+  const el = document.getElementById('login-error-sb');
+  if (el) el.style.display = 'none';
+  const params = new URLSearchParams({
+    client_id: GOOGLE_CLIENT_ID, redirect_uri: sbRedirectUri(), response_type: 'token', scope: 'email profile', prompt: 'select_account'
+  });
+  window.location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + params.toString();
+}
+async function validateWithToken(token) {
+  showVerifying();
+  try {
+    const resp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + token } });
+    if (!resp.ok) { showLoginError('Google userinfo failed: ' + resp.status); return; }
+    const info = await resp.json();
+    const email = info.email;
+    if (!email) { showLoginError('Could not get your email. Please try again.'); return; }
+    gasJsonp('action=validateEmail&email=' + encodeURIComponent(email), function (data) {
+      if (data.valid) {
+        currentUser = data.idCode || email;
+        currentUserName = data.name || data.idCode || email;
+        currentFsSubscriber = data.fsSubscriber === true;
+        currentHasPortal = data.hasPortal === true;
+        currentHasBara = data.hasBara === true;
+        currentTier = data.tier || 0;
+        isGuest = false;
+        try {
+          localStorage.setItem('go_saved_user', JSON.stringify({
+            user: currentUser, name: currentUserName, fs: currentFsSubscriber, portal: currentHasPortal,
+            hasBara: currentHasBara, tier: currentTier, email: email, savedAt: Date.now()
+          }));
+        } catch (e) {}
+        setHomeState();
+        updateProfileCorner();
+      } else {
+        showLoginError('Your account (' + email + ') is not registered.');
+      }
+    }, function (err) { showLoginError('Backend (Apps Script) connection failed: ' + err); });
+  } catch (e) { showLoginError('Google userinfo request threw: ' + e.message); }
+}
+function checkOAuthReturn() {
+  const hash = window.location.hash;
+  if (hash && hash.includes('access_token')) {
+    const params = new URLSearchParams(hash.substring(1));
+    const token = params.get('access_token');
+    if (token) { history.replaceState({}, '', window.location.pathname); validateWithToken(token); return; }
+  }
+  try {
+    const saved = localStorage.getItem('go_saved_user');
+    if (saved) {
+      const s = JSON.parse(saved);
+      const age = Date.now() - (s.savedAt || 0);
+      if (age < 30 * 24 * 3600 * 1000 && s.user && s.email) {
+        currentUser = s.user; currentUserName = s.name || s.user; currentFsSubscriber = !!s.fs; currentHasPortal = !!s.portal;
+        currentHasBara = !!s.hasBara; currentTier = s.tier || 0; isGuest = false;
+        setHomeState(); updateProfileCorner(); return;
+      } else { localStorage.removeItem('go_saved_user'); }
+    }
+  } catch (e) {}
+  goTo('screen-sb-login');
+}
+
+// Style Book is for Tier 1 only (same rule as Kosame's DG comments and Hours)
+function setHomeState() {
+  if (currentTier !== 1) {
+    try { localStorage.removeItem('go_saved_user'); } catch (e) {}
+    currentUser = null; currentTier = 0;
+    showLoginError('The Style Book is for Tier 1 only.');
+    return;
+  }
+  goTo('screen-sb-home');
+}
+
+// ── Logout ──
+function toggleLogoutPopup() {
+  const popup = document.getElementById('logout-popup');
+  if (!popup) return;
+  popup.style.display = popup.style.display === 'flex' ? 'none' : 'flex';
+}
+function doLogout() {
+  try { localStorage.removeItem('go_saved_user'); } catch (e) {}
+  const popup = document.getElementById('logout-popup');
+  if (popup) popup.style.display = 'none';
+  currentUser = null; currentUserName = 'Guest';
+  currentFsSubscriber = false; currentHasPortal = false; currentHasBara = false; currentTier = 0; isGuest = false;
+  updateProfileCorner();
+  goTo('screen-sb-login');
+}
+// Hooks that the shared core may call
+function applyTierGating() {}
+function applyFsSubscriberGating() {}
+function guestLogin() {}
+function showIdInput() {}
+function loginWithId() {}
+function handleGoogleLogin() {}
+function initGoogleAuth() {}
+function getTimeGreeting() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Good night'; }
+
+// ================================================================
+// COLOUR PARSING
+// ================================================================
+const SB_NAMED = { white:'#ffffff', black:'#000000', red:'#ff0000', blue:'#0000ff', green:'#008000', yellow:'#ffff00', orange:'#ffa500', purple:'#800080', gray:'#808080', grey:'#808080',
+  navy:'#000080', lime:'#00ff00', aqua:'#00ffff', cyan:'#00ffff', magenta:'#ff00ff', fuchsia:'#ff00ff', silver:'#c0c0c0', maroon:'#800000', olive:'#808000', teal:'#008080', pink:'#ffc0cb',
+  gold:'#ffd700', brown:'#a52a2a', ivory:'#fffff0', beige:'#f5f5dc' };
+const SB_COLOR_RE = /(?<![\w&\/#-])#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(rgba?|hsla?)\(\s*([^()]*?)\s*\)/g;
+function sbHex2(n) { n = Math.max(0, Math.min(255, Math.round(n))); return (n < 16 ? '0' : '') + n.toString(16); }
+function sbColor(r, g, b, a) { // -> {key, hex, a, r,g,b}
+  a = (a == null || isNaN(a)) ? 1 : Math.max(0, Math.min(1, a));
+  const hex = '#' + sbHex2(r) + sbHex2(g) + sbHex2(b) + (a < 1 ? sbHex2(a * 255) : '');
+  return { key: hex.toUpperCase(), hex: hex.toUpperCase(), a: a, r: r, g: g, b: b };
+}
+function sbParseHex(h) {
+  if (h.length === 3 || h.length === 4) h = h.split('').map(c => c + c).join('');
+  const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+  const a = h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1;
+  return sbColor(r, g, b, a);
+}
+function sbHsl2rgb(h, s, l) {
+  h = ((h % 360) + 360) % 360 / 360; s /= 100; l /= 100;
+  const f = n => { const k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  return [f(0) * 255, f(8) * 255, f(4) * 255];
+}
+function sbParseFn(fn, args) {
+  if (/var\(/.test(args)) return null;
+  const parts = args.replace(/\//g, ' ').split(/[\s,]+/).filter(Boolean);
+  if (parts.length < 3) return null;
+  const num = (s, pct) => { const v = parseFloat(s); return /%$/.test(s) ? v * pct / 100 : v; };
+  let a = parts.length > 3 ? num(parts[3], 1) : 1;
+  if (fn.indexOf('rgb') === 0) return sbColor(num(parts[0], 255), num(parts[1], 255), num(parts[2], 255), a);
+  const rgb = sbHsl2rgb(parseFloat(parts[0]), parseFloat(parts[1]), parseFloat(parts[2]));
+  return sbColor(rgb[0], rgb[1], rgb[2], a);
+}
+// every colour written inside a text; withNames also reads plain colour words (white, red …)
+function sbFindColors(text, withNames) {
+  const out = []; let m;
+  SB_COLOR_RE.lastIndex = 0;
+  while ((m = SB_COLOR_RE.exec(text))) {
+    const c = m[1] ? sbParseHex(m[1]) : sbParseFn(m[2], m[3]);
+    if (c && c.a > 0) out.push(c);
+  }
+  if (withNames) {
+    const stripped = text.replace(/var\([^)]*\)/g, ' ');
+    stripped.replace(/(?:^|[\s,(:])([a-z]+)(?=$|[\s,);])/gi, function (all, w) { const n = SB_NAMED[w.toLowerCase()]; if (n) out.push(sbParseHex(n.slice(1))); return all; });
+  }
+  return out;
+}
+function sbTriplet(v) { const m = String(v).trim().match(/^(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})$/); return m ? sbColor(+m[1], +m[2], +m[3], 1) : null; }
+function sbHsv(c) {
+  const r = c.r / 255, g = c.g / 255, b = c.b / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0; if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+  return { h: h, s: mx ? d / mx : 0, v: mx };
+}
+function sbSortColors(a, b) {
+  const A = sbHsv(a.c), B = sbHsv(b.c), ga = A.s < 0.12, gb = B.s < 0.12;
+  if (ga !== gb) return ga ? -1 : 1;
+  if (ga) return A.v - B.v;
+  return (Math.round(A.h / 15) - Math.round(B.h / 15)) || (A.v - B.v);
+}
+
+// ================================================================
+// CSS / TXT PARSING
+// ================================================================
+const SB_CAT_FONT = 'font', SB_CAT_BG = 'bg', SB_CAT_OTHER = 'other';
+function sbCatOfProp(p) {
+  p = p.toLowerCase();
+  if (p === 'color' || p === 'caret-color' || p === '-webkit-text-fill-color' || p === 'text-decoration-color' || p === 'text-emphasis-color') return SB_CAT_FONT;
+  if (p === 'background' || p === 'background-color' || p === 'background-image') return SB_CAT_BG;
+  return SB_CAT_OTHER;   // border, outline, box-shadow, text-shadow, filter, fill, stroke …
+}
+function sbCatsOfName(n) {
+  n = n.toLowerCase();
+  if (/(^|-)(bg|background)($|-)/.test(n)) return [SB_CAT_BG];
+  if (/(border|glow|shadow|outline)/.test(n)) return [SB_CAT_OTHER];
+  if (/(^|-)(text|fg|font|ink)($|-)|color/.test(n)) return [SB_CAT_FONT];
+  return [];
+}
+function sbParseCss(src, label) {
+  const s = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, 'url()');
+  const decls = []; let buf = ''; const stack = [];
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === '{') { stack.push(buf.trim()); buf = ''; }
+    else if (ch === '}') {
+      if (buf.trim()) sbAddDecls(decls, buf, stack[stack.length - 1] || '', label);
+      buf = ''; stack.pop();
+    } else if (ch === ';' && stack.length === 0) buf = '';
+    else buf += ch;
+  }
+  return decls;
+}
+function sbAddDecls(decls, body, sel, label) {
+  if (/^@font-face/i.test(sel)) return;
+  body.split(';').forEach(d => {
+    const i = d.indexOf(':'); if (i < 0) return;
+    const prop = d.slice(0, i).trim(), value = d.slice(i + 1).trim();
+    if (prop && value) decls.push({ src: label, sel: sel.split(',')[0].trim(), prop: prop, value: value });
+  });
+}
+// txt files:  "--name | value", "google-font | Name", "font-face | Name | url", anything else = "label | value (may hold colours)"
+function sbParseTxt(src, label) {
+  const decls = [], gfonts = [], faces = [], misc = [];
+  src.split(/\r?\n/).forEach(l => {
+    l = l.replace(/^﻿/, '').trim();
+    if (!l || l.charAt(0) === '#') return;
+    const parts = l.split('|').map(x => x.trim());
+    const k = parts[0];
+    if (k === 'google-font') { if (parts[1]) gfonts.push({ name: parts[1], src: label }); }
+    else if (k === 'font-face') { if (parts[1] && parts[2]) faces.push({ name: parts[1], url: parts[2], src: label }); }
+    else if (k.indexOf('--') === 0) decls.push({ src: label, sel: ':root', prop: k, value: parts.slice(1).join('|') });
+    else misc.push({ src: label, key: k, value: parts.slice(1).join(' | ') });
+  });
+  return { decls: decls, gfonts: gfonts, faces: faces, misc: misc };
+}
+
+const SB_GENERIC = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-[a-z-]+|emoji|math|fangsong|inherit|initial|unset|revert|-apple-system|blinkmacsystemfont)$/i;
+function sbFontList(value) {
+  const out = [];
+  String(value).replace(/!important/g, '').split(',').forEach(p => {
+    p = p.trim().replace(/^['"]|['"]$/g, '').trim();
+    if (!p || /var\(/.test(p) || SB_GENERIC.test(p) || !/^[A-Za-z\u00C0-\uFFFF][A-Za-z0-9\u00C0-\uFFFF .\-]{0,38}$/.test(p)) return;
+    out.push(p);
+  });
+  return out;
+}
+
+// ================================================================
+// LOAD EVERYTHING (once)
+// ================================================================
+const SB = { loaded: false, loading: null, errors: [], colors: null, outside: null, fonts: null, outsideFonts: null };
+function sbFetchText(url) {
+  return fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+}
+function sbLoadSources() {
+  return sbFetchText('sources.txt').then(t => {
+    const list = [];
+    t.split(/\r?\n/).forEach(l => {
+      l = l.replace(/^﻿/, '').trim(); if (!l || l.charAt(0) === '#') return;
+      const p = l.split('|').map(x => x.trim());
+      if (p.length >= 3 && /^(css|txt|app)$/i.test(p[0])) list.push({ kind: p[0].toLowerCase(), label: p[1], url: p[2] });
+    });
+    return list;
+  });
+}
+function sbBuild() {
+  if (SB.loading) return SB.loading;
+  SB.loading = sbLoadSources().then(list => Promise.all(list.map(s =>
+    sbFetchText(s.url).then(t => ({ s: s, text: t })).catch(e => { SB.errors.push(s.label + ' (' + s.url + '): ' + e.message); return null; })
+  ))).then(files => {
+    files = files.filter(Boolean);
+    const decls = [], gfonts = [], faces = [], misc = [], apps = [];
+    files.forEach(f => {
+      if (f.s.kind === 'css') sbParseCss(f.text, f.s.label).forEach(d => decls.push(d));
+      else if (f.s.kind === 'txt') { const r = sbParseTxt(f.text, f.s.label); r.decls.forEach(d => decls.push(d)); r.gfonts.forEach(x => gfonts.push(x)); r.faces.forEach(x => faces.push(x)); r.misc.forEach(x => misc.push(x)); }
+      else apps.push(f);
+    });
+    sbModel(decls, gfonts, faces, misc, apps);
+    SB.loaded = true;
+  });
+  return SB.loading;
+}
+function sbModel(decls, gfonts, faces, misc, apps) {
+  // 1) where is each --variable used? (which kind of property: text colour, background, other)
+  const cats = {}, alias = [];
+  const add = (n, c) => { (cats[n] = cats[n] || new Set()).add(c); };
+  decls.forEach(d => {
+    const used = []; d.value.replace(/var\(\s*(--[\w-]+)/g, (m, n) => { used.push(n); return m; });
+    if (!used.length) return;
+    if (d.prop.indexOf('--') === 0) used.forEach(u => alias.push([d.prop, u]));
+    else used.forEach(u => add(u, sbCatOfProp(d.prop)));
+  });
+  for (let k = 0; k < 6; k++) alias.forEach(a => { if (!cats[a[0]]) return; const t = cats[a[1]] || (cats[a[1]] = new Set()); cats[a[0]].forEach(c => t.add(c)); });
+  const varCats = n => cats[n] && cats[n].size ? Array.from(cats[n]) : (sbCatsOfName(n).length ? sbCatsOfName(n) : [SB_CAT_BG]);
+
+  // 2) colours
+  const colors = new Map();   // key -> { c, cats:Set, names:Map }
+  const put = (c, catList, label) => {
+    let e = colors.get(c.key); if (!e) { e = { c: c, cats: new Set(), names: new Map() }; colors.set(c.key, e); }
+    catList.forEach(x => e.cats.add(x)); e.names.set(label, (e.names.get(label) || 0) + 1);
+  };
+  const shortSel = s => (s.length > 26 ? s.slice(0, 25) + '…' : s);
+  decls.forEach(d => {
+    if (d.prop.indexOf('--') === 0) {
+      if (/font|family/i.test(d.prop) && /['"a-z]{3,}/i.test(d.value) && !sbFindColors(d.value).length) return;
+      const t = sbTriplet(d.value);
+      const list = t ? [t] : sbFindColors(d.value, /^[a-z]+$/i.test(d.value.trim()));
+      list.forEach(c => put(c, varCats(d.prop), d.prop + (d.src === 'spgo-core.css' ? '' : '  [' + d.src + ']')));
+    } else {
+      const cat = sbCatOfProp(d.prop);
+      sbFindColors(d.value, /^(color|background|background-color|border|border-color|outline)$/i.test(d.prop)).forEach(c => put(c, [cat], shortSel(d.sel) + ' → ' + d.prop));
+    }
+  });
+  misc.forEach(m => sbFindColors(m.value, false).forEach(c => put(c, [SB_CAT_FONT], m.key + '  [' + m.src + ']')));
+  SB.colors = colors;
+
+  // 3) colours written OUTSIDE the css (app pages)
+  const outside = new Map();
+  apps.forEach(a => {
+    sbFindColors(a.text, false).concat(sbFindColors((a.text.match(/(?:color|background(?:-color)?|border(?:-color)?)\s*:\s*[a-z]+/gi) || []).join(' ; ').replace(/[a-z-]+\s*:\s*/gi, ' '), true)).forEach(c => {
+      let e = outside.get(c.key); if (!e) { e = { c: c, files: new Map(), inCss: colors.has(c.key) }; outside.set(c.key, e); }
+      e.files.set(a.s.label, (e.files.get(a.s.label) || 0) + 1);
+    });
+  });
+  SB.outside = outside;
+
+  // 4) fonts
+  const fonts = new Map();
+  const fput = (name, label, outsideFile) => {
+    const k = name.toLowerCase(); let e = fonts.get(k);
+    if (!e) { e = { name: name, uses: new Map(), files: new Map() }; fonts.set(k, e); }
+    if (outsideFile) e.files.set(outsideFile, (e.files.get(outsideFile) || 0) + 1); else e.uses.set(label, (e.uses.get(label) || 0) + 1);
+  };
+  decls.forEach(d => {
+    if (/^font-family$/i.test(d.prop) || (d.prop.indexOf('--') === 0 && /font/i.test(d.prop))) sbFontList(d.value).forEach(n => fput(n, d.prop.indexOf('--') === 0 ? d.prop : shortSel(d.sel)));
+    else if (/^font$/i.test(d.prop)) { const m = d.value.match(/\d(?:px|em|rem|pt|%)(?:\/[\d.]+\w*)?\s+(.+)$/); if (m) sbFontList(m[1]).forEach(n => fput(n, shortSel(d.sel))); }
+  });
+  gfonts.forEach(g => fput(g.name, 'google-font  [' + g.src + ']'));
+  faces.forEach(f => { fput(f.name, 'font-face  [' + f.src + ']'); SB.customFaces = (SB.customFaces || []).concat([f]); });
+  const cssFontKeys = new Set(fonts.keys());
+  const outFonts = new Map();
+  const oput = (name, file) => { const k = name.toLowerCase(); let e = outFonts.get(k); if (!e) { e = { name: name, uses: new Map(), files: new Map(), inCss: cssFontKeys.has(k) }; outFonts.set(k, e); } e.files.set(file, (e.files.get(file) || 0) + 1); };
+  apps.forEach(a => {
+    (a.text.match(/font-family\s*:\s*[^;}"]+/gi) || []).forEach(x => sbFontList(x.replace(/^font-family\s*:\s*/i, '')).forEach(n => oput(n, a.s.label)));
+    (a.text.match(/family=[^&"'\s:;]+/g) || []).forEach(x => { const n = decodeURIComponent(x.slice(7)).replace(/\+/g, ' '); if (n) oput(n, a.s.label); });
+    (a.text.match(/\.font\s*=\s*[`'"][^`'"]+[`'"]/g) || []).forEach(x => { const m = x.match(/\d(?:px|em|rem|pt)\s+(.+?)[`'"]$/); if (m) sbFontList(m[1]).forEach(n => oput(n, a.s.label)); });
+  });
+  SB.fonts = fonts; SB.outsideFonts = outFonts;
+}
+
+// ================================================================
+// UI helpers
+// ================================================================
+const SB_ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+const SB_ICON_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const SB_CHEV = '<svg class="sb-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11l6-6 6 6"/><path d="M6 19l6-6 6 6"/></svg>';
+function sbEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function sbCopy(text, btn) {
+  const ok = () => { btn.innerHTML = SB_ICON_OK; btn.classList.add('done'); setTimeout(() => { btn.innerHTML = SB_ICON_COPY; btn.classList.remove('done'); }, 1300); };
+  const fallback = () => { try { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); ok(); } catch (e) {} };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback(); } catch (e) { fallback(); }
+}
+function sbDivider(title, note, opts) {
+  opts = opts || {};
+  const wrap = document.createElement('div');
+  const head = document.createElement('div');
+  head.className = 'sb-div' + (opts.flag ? ' flag' : '') + (opts.collapsed ? ' collapsed' : '');
+  head.setAttribute('role', 'button'); head.tabIndex = 0; head.setAttribute('aria-expanded', opts.collapsed ? 'false' : 'true');
+  head.innerHTML = '<div class="sb-div-line"><span class="sb-div-rule"></span>' + SB_CHEV + '</div><div class="sb-div-cap">' + sbEsc(title) + '<small>' + sbEsc(note) + '</small></div>';
+  const body = document.createElement('div'); body.className = 'sb-body' + (opts.collapsed ? ' collapsed' : '');
+  const toggle = () => { const c = head.classList.toggle('collapsed'); body.classList.toggle('collapsed', c); head.setAttribute('aria-expanded', c ? 'false' : 'true'); };
+  head.addEventListener('click', toggle);
+  head.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  wrap.appendChild(head); wrap.appendChild(body);
+  return { wrap: wrap, body: body };
+}
+function sbColorRow(c, namesHtml, tagHtml) {
+  const row = document.createElement('div'); row.className = 'sb-row';
+  const sw = document.createElement('div'); sw.className = 'sb-sw'; const i = document.createElement('i'); i.style.background = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + c.a + ')'; sw.appendChild(i);
+  const mid = document.createElement('div');
+  mid.innerHTML = '<div class="sb-hex">' + c.hex + (c.a < 1 ? '<em>α ' + Math.round(c.a * 100) + '%</em>' : '') + (tagHtml || '') + '</div><div class="sb-names">' + namesHtml + '</div>';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sb-copy'; btn.setAttribute('aria-label', 'Copy ' + c.hex); btn.innerHTML = SB_ICON_COPY;
+  btn.addEventListener('click', () => sbCopy(c.hex, btn));
+  row.appendChild(sw); row.appendChild(mid); row.appendChild(btn);
+  return row;
+}
+function sbNamesHtml(map, max) {
+  const items = Array.from(map.entries());
+  items.sort((a, b) => (b[0].indexOf('--') === 0) - (a[0].indexOf('--') === 0) || b[1] - a[1]);
+  const shown = items.slice(0, max || 4).map(x => '<b>' + sbEsc(x[0]) + '</b>' + (x[1] > 1 ? ' ×' + x[1] : ''));
+  const more = items.length - shown.length;
+  return shown.join(' · ') + (more > 0 ? ' · +' + more + ' more' : '');
+}
+
+// ================================================================
+// COLOURS SCREEN
+// ================================================================
+function sbOpenColors() {
+  goTo('screen-sb-colors');
+  const host = document.getElementById('sb-colors'); if (host.dataset.done) return;
+  sbBusy('Reading the CSS');
+  sbBuild().then(() => {
+    host.innerHTML = '';
+    const sections = [
+      { cat: SB_CAT_FONT, title: 'Font colors', note: 'colour of text', },
+      { cat: SB_CAT_BG, title: 'Background colors', note: 'page, buttons, cards and other fills' },
+      { cat: SB_CAT_OTHER, title: 'Borders, glows & shadows', note: 'outlines, glow and shadow colours', collapsed: true }
+    ];
+    sections.forEach(sec => {
+      const list = Array.from(SB.colors.values()).filter(e => e.cats.has(sec.cat)).sort(sbSortColors);
+      const d = sbDivider(sec.title + ' · ' + list.length, sec.note + ' — all from the CSS files', { collapsed: sec.collapsed });
+      if (!list.length) d.body.innerHTML = '<div class="sb-empty">None found.</div>';
+      list.forEach(e => d.body.appendChild(sbColorRow(e.c, sbNamesHtml(e.names, 4))));
+      host.appendChild(d.wrap);
+    });
+    // flagged: colours written outside the css
+    const out = Array.from(SB.outside.values()).sort((a, b) => (a.inCss - b.inCss) || sbSortColors({ c: a.c }, { c: b.c }));
+    const notIn = out.filter(e => !e.inCss).length;
+    const fd = sbDivider('⚑ Found outside the CSS · ' + out.length, notIn + ' colour' + (notIn === 1 ? '' : 's') + ' exist only in app pages; ' + (out.length - notIn) + ' repeat a CSS colour but are typed in by hand', { flag: true });
+    if (!out.length) fd.body.innerHTML = '<div class="sb-empty">Nothing found outside the CSS.</div>';
+    out.forEach(e => {
+      const files = new Map(); e.files.forEach((n, f) => files.set(f, n));
+      fd.body.appendChild(sbColorRow(e.c, sbNamesHtml(files, 6), e.inCss ? '<span class="sb-tag">same as a CSS color</span>' : '<span class="sb-tag new">not in CSS</span>'));
+    });
+    host.appendChild(fd.wrap);
+    if (SB.errors.length) { const n = document.createElement('div'); n.className = 'sb-note'; n.textContent = 'Could not read: ' + SB.errors.join(' · '); host.appendChild(n); }
+    host.dataset.done = '1';
+  }).catch(e => { host.innerHTML = '<div class="sb-note">Could not load sources.txt (' + sbEsc(e.message) + ').</div>'; }).then(sbBusyHide);
+}
+
+// ================================================================
+// FONTS SCREEN
+// ================================================================
+const SB_CN_LINES = ['曾經滄海難為水，', '除卻巫山不是雲。', '取次花叢懶回顧，', '半緣修道半緣君。'];
+const SB_VN_POEM = [
+  ['Dữ dội và dịu êm', 'Ồn ào và lặng lẽ', 'Sông không hiểu nổi mình', 'Sóng tìm ra tận bể'],
+  ['Ôi con sóng ngày xưa', 'Và ngày sau vẫn thế', 'Nỗi khát vọng tình yêu', 'Bồi hồi trong ngực trẻ'],
+  ['Trước muôn trùng sóng bể', 'Em nghĩ về anh, em', 'Em nghĩ về biển lớn', 'Từ nơi nào sóng lên?'],
+  ['Sóng bắt đầu từ gió', 'Gió bắt đầu từ đâu?', 'Em cũng không biết nữa', 'Khi nào ta yêu nhau'],
+  ['Con sóng dưới lòng sâu', 'Con sóng trên mặt nước', 'Ôi con sóng nhớ bờ', 'Ngày đêm không ngủ được'],
+  ['Lòng em nhớ đến anh', 'Cả trong mơ còn thức', 'Dẫu xuôi về phương bắc', 'Dẫu ngược về phương nam', 'Nơi nào em cũng nghĩ', 'Hướng về anh – một phương'],
+  ['Ở ngoài kia đại dương', 'Trăm nghìn con sóng đó', 'Con nào chẳng tới bờ', 'Dù muôn vời cách trở'],
+  ['Cuộc đời tuy dài thế', 'Năm tháng vẫn đi qua', 'Như biển kia dẫu rộng', 'Mây vẫn bay về xa'],
+  ['Làm sao được tan ra', 'Thành trăm con sóng nhỏ', 'Giữa biển lớn tình yêu', 'Để ngàn năm còn vỗ']
+];
+function sbVnLine() {   // two neighbouring lines (1&2, 3&4, 5&6) of one stanza, joined by a comma; "..." where the poem continues
+  const pairs = [];
+  SB_VN_POEM.forEach((st, si) => { for (let i = 0; i + 1 < st.length; i += 2) pairs.push({ si: si, i: i, text: st[i] + ', ' + st[i + 1] }); });
+  const k = Math.floor(Math.random() * pairs.length), p = pairs[k];
+  return (k > 0 ? '... ' : '') + p.text + (k < pairs.length - 1 ? ' ...' : '');
+}
+function sbCnLine() { return SB_CN_LINES[Math.floor(Math.random() * SB_CN_LINES.length)]; }
+
+const SB_TEST = {
+  latin: 'ABCDEFGHJKMNQRSTWYabcdefghjkmnqrstwy',
+  vn: 'ăâđêôơưĂÂĐÊÔƠƯạảấầẩẫậắằẳẵặẹẻẽếềểễệịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ',
+  cn: '曾經滄海難為水除卻巫山不是雲取次花叢懶回顧半緣修道半緣君'
+};
+let sbCanvas = null;
+function sbGlyph(fontCss, ch) {
+  const c = sbCanvas || (sbCanvas = document.createElement('canvas')); c.width = 64; c.height = 64;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.clearRect(0, 0, 64, 64); x.fillStyle = '#000'; x.textBaseline = 'middle'; x.font = '44px ' + fontCss; x.fillText(ch, 6, 34);
+  return x.getImageData(0, 0, 64, 64).data;
+}
+function sbSame(a, b) { for (let i = 3; i < a.length; i += 4) if (a[i] !== b[i]) return false; return true; }
+// 1) web fonts (Google Fonts / font-face): the font's own list of characters (unicode-range) tells exactly what it can write
+function sbRanges(str) {
+  const out = [];
+  String(str).split(',').forEach(t => {
+    t = t.trim().toUpperCase(); if (t.indexOf('U+') !== 0) return; t = t.slice(2);
+    if (t.indexOf('?') >= 0) out.push([parseInt(t.replace(/\?/g, '0'), 16), parseInt(t.replace(/\?/g, 'F'), 16)]);
+    else if (t.indexOf('-') >= 0) { const p = t.split('-'); out.push([parseInt(p[0], 16), parseInt(p[1], 16)]); }
+    else out.push([parseInt(t, 16), parseInt(t, 16)]);
+  });
+  return out;
+}
+function sbFaceCoverage(name, chars) {
+  const faces = [];
+  document.fonts.forEach(f => { if (String(f.family).replace(/^['"]|['"]$/g, '').toLowerCase() === name.toLowerCase() && f.status !== 'error') faces.push(f); });
+  if (!faces.length) return null;
+  const ranges = [];
+  faces.forEach(f => { const u = String(f.unicodeRange || ''); if (/^U\+0-10FFFF$/i.test(u.trim()) || !u.trim()) ranges.push([0, 0x10FFFF, 'all']); else sbRanges(u).forEach(r => ranges.push(r)); });
+  if (ranges.some(r => r[2] === 'all')) return null;          // no range given: ask the pixels instead
+  let have = 0, total = 0;
+  for (const ch of chars) { total++; const cp = ch.codePointAt(0); if (ranges.some(r => cp >= r[0] && cp <= r[1])) have++; }
+  return total ? have / total : 0;
+}
+// 2) fonts without a range list (system fonts, plain font-face): compare the drawing with three different fallback fonts
+function sbAvailable(name) {
+  const q = '"' + name.replace(/"/g, '') + '"', t = 'abcdefghijklmnopqrstuvwxyz';
+  return ['monospace', 'serif'].some(g => !sbSame(sbGlyph(q + ', ' + g, t), sbGlyph(g, t)));
+}
+function sbSupports(name, chars) {
+  const fc = sbFaceCoverage(name, chars); if (fc !== null) return fc;
+  if (!sbAvailable(name)) return 0;
+  const q = '"' + name.replace(/"/g, '') + '"';
+  let have = 0, total = 0;
+  for (const ch of chars) {
+    total++;
+    const a = sbGlyph(q + ', monospace', ch), b = sbGlyph(q + ', serif', ch), c = sbGlyph(q + ', sans-serif', ch);
+    if (sbSame(a, b) && sbSame(b, c)) have++;
+  }
+  return total ? have / total : 0;
+}
+function sbLoadFont(name) {
+  const timeout = new Promise(r => setTimeout(r, 6000));
+  const one = txt => Promise.race([document.fonts.load('44px "' + name + '"', txt).catch(() => null), timeout]);
+  return Promise.all([one(SB_TEST.latin), one(SB_TEST.vn), one(SB_TEST.cn)]);
+}
+function sbInjectFonts(names) {
+  (SB.customFaces || []).forEach(f => {
+    if (document.getElementById('sbff-' + f.name)) return;
+    const st = document.createElement('style'); st.id = 'sbff-' + f.name; st.textContent = '@font-face{font-family:"' + f.name + '";src:url("' + f.url + '");font-display:swap}'; document.head.appendChild(st);
+  });
+  // returns one promise per font name: resolved when its stylesheet link has loaded (or failed / timed out), so the font files can then be requested
+  const waits = {};
+  names.forEach(n => {
+    if ((SB.customFaces || []).some(f => f.name.toLowerCase() === n.toLowerCase())) { waits[n] = Promise.resolve(); return; }
+    waits[n] = new Promise(res => {
+      const l = document.createElement('link'); l.rel = 'stylesheet';
+      l.onload = l.onerror = () => res(); setTimeout(res, 6000);
+      l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(n).replace(/%20/g, '+') + '&display=swap'; document.head.appendChild(l);
+    });
+  });
+  return waits;
+}
+function sbFlag(code, on) {
+  const svg = {
+    US: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><g fill="#b22234"><rect y="0" width="30" height="1.54"/><rect y="3.08" width="30" height="1.54"/><rect y="6.15" width="30" height="1.54"/><rect y="9.23" width="30" height="1.54"/><rect y="12.3" width="30" height="1.54"/><rect y="15.4" width="30" height="1.54"/><rect y="18.46" width="30" height="1.54"/></g><rect width="12" height="10.8" fill="#3c3b6e"/><g fill="#fff"><circle cx="2.5" cy="2.4" r=".6"/><circle cx="6" cy="2.4" r=".6"/><circle cx="9.5" cy="2.4" r=".6"/><circle cx="4.2" cy="5.4" r=".6"/><circle cx="7.8" cy="5.4" r=".6"/><circle cx="2.5" cy="8.3" r=".6"/><circle cx="6" cy="8.3" r=".6"/><circle cx="9.5" cy="8.3" r=".6"/></g></svg>',
+    VN: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#da251d"/><polygon fill="#ff0" points="15,3.6 16.9,9.2 22.8,9.2 18,12.7 19.8,18.2 15,14.8 10.2,18.2 12,12.7 7.2,9.2 13.1,9.2"/></svg>',
+    CN: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#de2910"/><g fill="#ffde00"><polygon points="5,2.2 6.1,5.5 9.5,5.5 6.7,7.5 7.8,10.8 5,8.8 2.2,10.8 3.3,7.5 .5,5.5 3.9,5.5"/><polygon points="10.5,1.2 10.9,2.4 12.1,2.4 11.1,3.1 11.5,4.3 10.5,3.6 9.5,4.3 9.9,3.1 8.9,2.4 10.1,2.4"/><polygon points="12.6,3.6 13,4.8 14.2,4.8 13.2,5.5 13.6,6.7 12.6,6 11.6,6.7 12,5.5 11,4.8 12.2,4.8"/><polygon points="12.6,7 13,8.2 14.2,8.2 13.2,8.9 13.6,10.1 12.6,9.4 11.6,10.1 12,8.9 11,8.2 12.2,8.2"/><polygon points="10.5,9.1 10.9,10.3 12.1,10.3 11.1,11 11.5,12.2 10.5,11.5 9.5,12.2 9.9,11 8.9,10.3 10.1,10.3"/></g></svg>'
+  }[code];
+  const label = { US: 'English', VN: 'Vietnamese', CN: 'Chinese' }[code];
+  return '<span class="sb-flag' + (on ? '' : ' off') + '" title="' + label + (on ? '' : ' — this font cannot write it') + '">' + svg + '</span>';
+}
+function sbFontCard(f, sup, metaHtml) {
+  const card = document.createElement('div'); card.className = 'sb-font';
+  const fam = "'" + f.name.replace(/'/g, '') + "', sans-serif";
+  let h = '<div class="sb-flags">' + sbFlag('US', sup.latin) + sbFlag('VN', sup.vn) + sbFlag('CN', sup.cn) + '</div>';
+  h += '<div class="sb-s1" style="font-family:' + fam + '">' + sbEsc(f.name) + '</div>';
+  if (sup.cn) h += '<div class="sb-s2" style="font-family:' + fam + '">' + sbEsc(sbCnLine()) + '</div>';
+  if (sup.vn) h += '<div class="sb-s3" style="font-family:' + fam + '">' + sbEsc(sbVnLine()) + '</div>';
+  if (!sup.latin && !sup.vn && !sup.cn) h += '<div class="sb-note">This font did not load here (not on Google Fonts, or no font file given). Its name is shown in a fallback font.</div>';
+  if (!sup.exact && (sup.latin || sup.vn || sup.cn)) h += '<div class="sb-fcap"><i>System font (not a web font): the flags are an estimate.</i></div>';
+  h += '<div class="sb-fcap">' + metaHtml + '</div>';
+  card.innerHTML = h; return card;
+}
+function sbOpenFonts() {
+  goTo('screen-sb-fonts');
+  const host = document.getElementById('sb-fonts'); if (host.dataset.done) return;
+  sbBusy('Checking the fonts');
+  sbBuild().then(() => {
+    const all = []; SB.fonts.forEach(f => all.push(f)); SB.outsideFonts.forEach(f => { if (!f.inCss) all.push(f); });
+    const waits = sbInjectFonts(all.map(f => f.name));
+    return Promise.all(all.map(f => waits[f.name].then(() => sbLoadFont(f.name)))).then(() => document.fonts.ready).then(() => {
+      const sup = f => ({ exact: sbFaceCoverage(f.name, 'a') !== null, latin: sbSupports(f.name, SB_TEST.latin) >= 0.9, vn: sbSupports(f.name, SB_TEST.vn) >= 0.95, cn: sbSupports(f.name, SB_TEST.cn) >= 0.9 });
+      host.innerHTML = '';
+      const list = Array.from(SB.fonts.values());
+      const d = sbDivider('Fonts · ' + list.length, 'every font named in the CSS and txt files', {});
+      list.forEach(f => d.body.appendChild(sbFontCard(f, sup(f), 'used by: ' + (f.uses.size ? sbNamesHtml(f.uses, 4) : '—'))));
+      if (!list.length) d.body.innerHTML = '<div class="sb-empty">No fonts found.</div>';
+      host.appendChild(d.wrap);
+      const out = Array.from(SB.outsideFonts.values()).filter(f => !f.inCss);
+      const fd = sbDivider('⚑ Found outside the CSS · ' + out.length, 'fonts named only inside app pages (font-family, Google Fonts link, canvas text)', { flag: true });
+      if (!out.length) fd.body.innerHTML = '<div class="sb-empty">Nothing found outside the CSS.</div>';
+      out.forEach(f => fd.body.appendChild(sbFontCard(f, sup(f), 'found in: ' + sbNamesHtml(f.files, 6))));
+      host.appendChild(fd.wrap);
+      if (SB.errors.length) { const n = document.createElement('div'); n.className = 'sb-note'; n.textContent = 'Could not read: ' + SB.errors.join(' · '); host.appendChild(n); }
+      host.dataset.done = '1';
+    });
+  }).catch(e => { host.innerHTML = '<div class="sb-note">Could not load sources.txt (' + sbEsc(e.message) + ').</div>'; }).then(sbBusyHide);
+}
+
+function sbBack() { goTo('screen-sb-home'); }
+function sbBusy(t) { document.getElementById('sb-busy-text').textContent = t || 'Loading'; document.getElementById('sb-busy').classList.add('show'); }
+function sbBusyHide() { document.getElementById('sb-busy').classList.remove('show'); }
+
+document.addEventListener('click', function (e) {
+  const popup = document.getElementById('logout-popup');
+  const corner = document.getElementById('profile-corner');
+  if (popup && popup.style.display === 'flex' && corner && !popup.contains(e.target) && !corner.contains(e.target)) popup.style.display = 'none';
+});
+function sbStart() {
+  SPGo.footer();
+  SPGo.header();
+  checkOAuthReturn();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sbStart); else sbStart();
+
+</script>
+</body>
+</html>
