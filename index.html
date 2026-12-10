@@ -200,8 +200,11 @@ function goTo(screenId, _fromPopState) {
     try { history.pushState({ spgoScreen: screenId }, '', location.pathname + location.hash); } catch (e) {}
   }
 }
-window.addEventListener('popstate', function (e) { goTo((e.state && e.state.spgoScreen) || 'screen-sb-home', true); });
-try { history.replaceState({ spgoScreen: 'screen-sb-home' }, '', location.pathname + location.hash); } catch (e) {}
+window.addEventListener('popstate', function (e) { if (e.state && e.state.spgoGuard) return; goTo((e.state && e.state.spgoScreen) || 'screen-sb-home', true); });
+// Back-button floor (shared system, spgo-extras.js): launched on its own -> this home is the last back destination; launched inside SPGo -> back may leave
+if (!(window.SPGo && SPGo.homeGuard && SPGo.homeGuard({ home: 'screen-sb-home' }))) {
+  try { history.replaceState({ spgoScreen: 'screen-sb-home' }, '', location.pathname + location.hash); } catch (e) {}
+}
 
 // ── JSONP helper ──
 function gasJsonp(params, onSuccess, onError, timeoutMs) {
