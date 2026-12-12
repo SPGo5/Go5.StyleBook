@@ -1,0 +1,24 @@
+# Header_SubApp.txt (Go5.StyleBook) — the SUB-APP HEADERS (page headers) of Style Book
+#
+# WHAT IS THIS FILE?  (for the owner, and for Claude in any future chat)
+# Every SPGo app has two kinds of header:
+#   1. APP HEADER (file Header_App.txt): the identity of the whole app — name, logo, sub-line. It stays quiet: a small app logo floats at the top centre of every page
+#      (tap it = the app's home page). The full App Header (name + logo + sub-line) appears only on the login page and on every loading / busy screen, centred in the
+#      upper half of the screen with the status text ("Loading ...") on the middle line.
+#   2. SUB-APP HEADER = PAGE HEADER (this file): the header of ONE page of the app. It carries information that belongs to that page only: a title, a page picture and a
+#      sub-title. Example (2Hs): the page "Quickly Locate Your 2Hs" (find by ID code) and the page "Find Your 2Hs" (key in the date of birth) each have their own header.
+# FORMAT — one page per line, four parts separated by  |  (keep the | ):
+#      page-key | title | image link | sub-title
+#   • page-key  = the id of the screen in the app (already listed below; do not change it).
+#   • image     = a DIRECT image link (.png/.jpg/.webp). Leave it empty if there is none yet.
+#   • An empty part shows an em dash "—" and the space is KEPT, so the layout never jumps when you fill it in later.
+#   • Optional line:   scale | 0.7    = size of the page picture (1 = standard size; smaller = more compact). Default 0.7.
+#   • # = a note. A page that has no line at all behaves like an empty line.
+# FOR CLAUDE: when a page is added to an app, add its line here (key = the screen id). Never put page titles or picture links in the HTML.
+#
+scale | 0.7
+#
+# page-key | title | image link | sub-title
+screen-sb-home | — |  | —
+screen-sb-colors | — |  | —
+screen-sb-fonts | — |  | —
